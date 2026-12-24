@@ -123,7 +123,9 @@ class SettingsFragment : Fragment() {
         updateDot(binding.dotOverlay, overlayGranted)
         updateDot(binding.dotAccessibility, accessibilityGranted)
         binding.btnOverlay.isEnabled = !overlayGranted
+        binding.btnOverlay.setText(if (overlayGranted) R.string.granted else R.string.btn_grant)
         binding.btnAccessibility.isEnabled = !accessibilityGranted
+        binding.btnAccessibility.setText(if (accessibilityGranted) R.string.granted else R.string.btn_grant)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val notifGranted = ContextCompat.checkSelfPermission(
@@ -131,6 +133,7 @@ class SettingsFragment : Fragment() {
             ) == PackageManager.PERMISSION_GRANTED
             updateDot(binding.dotNotification, notifGranted)
             binding.btnNotification.isEnabled = !notifGranted
+            binding.btnNotification.setText(if (notifGranted) R.string.granted else R.string.btn_grant)
         }
 
         binding.statusText.text = if (overlayGranted && accessibilityGranted) {

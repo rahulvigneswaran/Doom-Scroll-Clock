@@ -33,14 +33,23 @@ class StatsFragment : Fragment() {
         binding.toggleMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 isTimeMode = checkedId == R.id.btn_mode_time
-                updateDisplay()
+                loadData()
             }
         }
     }
 
+    private val refreshAfterOverlay = Runnable { loadData() }
+
     override fun onResume() {
         super.onResume()
         loadData()
+        // A final scroll can still be ticking during the overlay's 1.5-second grace period.
+        binding.root.postDelayed(refreshAfterOverlay, 2000L)
+    }
+
+    override fun onPause() {
+        binding.root.removeCallbacks(refreshAfterOverlay)
+        super.onPause()
     }
 
     override fun onDestroyView() {

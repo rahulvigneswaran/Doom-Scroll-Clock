@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/mode_time"
-                app:cornerRadius="999dp"/>
+                app:cornerRadius="20dp"/>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_mode_distance"
                 app:backgroundTint="@color/mode_background"
@@ -54,7 +54,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/mode_distance"
-                app:cornerRadius="999dp"/>
+                app:cornerRadius="20dp"/>
         </com.google.android.material.button.MaterialButtonToggleGroup>
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
