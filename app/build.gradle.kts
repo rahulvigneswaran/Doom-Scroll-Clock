@@ -8,7 +8,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.doomscrollclock"
+        applicationId = "com.amio.doomscrollclock"
         minSdk = 26
         targetSdk = 36
         versionCode = 2
