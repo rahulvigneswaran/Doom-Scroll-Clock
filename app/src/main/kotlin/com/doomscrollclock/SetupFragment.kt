@@ -1,6 +1,5 @@
 package com.doomscrollclock
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,7 +7,6 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.doomscrollclock.databinding.FragmentSetupBinding
@@ -33,7 +31,7 @@ class SetupFragment : Fragment() {
         }
 
         binding.btnAccessibility.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            TrackingAccess.request(requireActivity())
         }
 
         binding.btnContinue.setOnClickListener {
@@ -53,12 +51,13 @@ class SetupFragment : Fragment() {
 
     private fun refreshPermissionState() {
         val overlayGranted = Settings.canDrawOverlays(requireContext())
-        val accessibilityGranted = isAccessibilityEnabled()
+        val accessibilityGranted = TrackingAccess.enabled(requireContext())
 
         updateDot(binding.dotOverlay, overlayGranted)
         updateDot(binding.dotAccessibility, accessibilityGranted)
 
         binding.btnOverlay.isEnabled = !overlayGranted
+        binding.btnOverlay.setText(if (overlayGranted) R.string.granted else R.string.btn_grant)
         binding.btnAccessibility.isEnabled = !accessibilityGranted
 
         val bothGranted = overlayGranted && accessibilityGranted
@@ -82,10 +81,5 @@ class SetupFragment : Fragment() {
         )
     }
 
-    private fun isAccessibilityEnabled(): Boolean {
-        val am = requireContext().getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return am.getEnabledAccessibilityServiceList(
-            android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-        ).any { it.resolveInfo.serviceInfo.packageName == requireContext().packageName }
-    }
+
 }

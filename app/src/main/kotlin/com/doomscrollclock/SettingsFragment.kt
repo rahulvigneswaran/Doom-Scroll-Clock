@@ -1,7 +1,6 @@
 package com.doomscrollclock
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -11,7 +10,6 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityManager
 import android.widget.SeekBar
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -42,7 +40,14 @@ class SettingsFragment : Fragment() {
         }
 
         binding.btnAccessibility.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            if (TrackingAccess.allowed(requireContext())) {
+                TrackingAccess.stop(requireActivity())
+            } else TrackingAccess.request(requireActivity())
+        }
+        binding.btnBrowser.setOnClickListener {
+            if (TrackingAccess.browserAllowed(requireContext())) {
+                TrackingAccess.stop(requireActivity(), browserOnly = true)
+            } else TrackingAccess.request(requireActivity(), browser = true)
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -118,14 +123,16 @@ class SettingsFragment : Fragment() {
 
     private fun updatePermissionUI() {
         val overlayGranted = Settings.canDrawOverlays(requireContext())
-        val accessibilityGranted = isAccessibilityServiceEnabled()
+        val accessibilityGranted = TrackingAccess.enabled(requireContext())
 
         updateDot(binding.dotOverlay, overlayGranted)
         updateDot(binding.dotAccessibility, accessibilityGranted)
         binding.btnOverlay.isEnabled = !overlayGranted
         binding.btnOverlay.setText(if (overlayGranted) R.string.granted else R.string.btn_grant)
-        binding.btnAccessibility.isEnabled = !accessibilityGranted
-        binding.btnAccessibility.setText(if (accessibilityGranted) R.string.granted else R.string.btn_grant)
+        binding.btnAccessibility.text = if (accessibilityGranted) "Stop" else "Review"
+        binding.btnBrowser.text = if (TrackingAccess.browserAllowed(requireContext())) {
+            "Stop browser tracking"
+        } else "Review optional browser tracking"
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val notifGranted = ContextCompat.checkSelfPermission(
@@ -148,10 +155,5 @@ class SettingsFragment : Fragment() {
         dot.backgroundTintList = ContextCompat.getColorStateList(requireContext(), color)
     }
 
-    private fun isAccessibilityServiceEnabled(): Boolean {
-        val am = requireContext().getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return am.getEnabledAccessibilityServiceList(
-            android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-        ).any { it.resolveInfo.serviceInfo.packageName == requireContext().packageName }
-    }
+
 }

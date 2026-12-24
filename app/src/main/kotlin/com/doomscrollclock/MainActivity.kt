@@ -1,10 +1,8 @@
 package com.doomscrollclock
 
-import android.content.Context
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowCompat
@@ -50,7 +48,9 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Re-check in case the user navigated away to grant a permission and came back
         val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
-        if (currentFragment is SetupFragment && permissionsGranted()) {
+        if (currentFragment != null && currentFragment !is SetupFragment && !permissionsGranted()) {
+            routeInitialScreen()
+        } else if (currentFragment is SetupFragment && permissionsGranted()) {
             onSetupComplete()
         }
     }
@@ -73,16 +73,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun permissionsGranted(): Boolean {
         val overlayGranted = Settings.canDrawOverlays(this)
-        val accessibilityGranted = isAccessibilityEnabled()
+        val accessibilityGranted = TrackingAccess.enabled(this)
         return overlayGranted && accessibilityGranted
     }
 
-    private fun isAccessibilityEnabled(): Boolean {
-        val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return am.getEnabledAccessibilityServiceList(
-            android.accessibilityservice.AccessibilityServiceInfo.FEEDBACK_ALL_MASK
-        ).any { it.resolveInfo.serviceInfo.packageName == packageName }
-    }
+
 
     private fun showFragment(fragment: Fragment) {
         supportFragmentManager.beginTransaction()
