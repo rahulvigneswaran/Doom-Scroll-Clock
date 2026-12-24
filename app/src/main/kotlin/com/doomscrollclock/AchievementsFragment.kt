@@ -55,10 +55,10 @@ class AchievementsFragment : Fragment() {
         metres: Double,
         roastIntensity: Int
     ) {
-        // Gradient background: lavender → pink
+        // Gradient background: ink → pine
         val gradient = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(Color.parseColor("#AEAFF7"), Color.parseColor("#EF5DA8"))
+            intArrayOf(Color.parseColor("#151D1B"), Color.parseColor("#205348"))
         ).apply {
             cornerRadius = 24 * resources.displayMetrics.density
         }
@@ -105,7 +105,7 @@ class AchievementsFragment : Fragment() {
             val empty = TextView(requireContext()).apply {
                 text = "No achievements yet — keep scrolling (or don't)."
                 textSize = 13f
-                setTextColor(Color.parseColor("#9590A0"))
+                setTextColor(Color.parseColor("#54615C"))
                 setPadding(0, 8, 0, 8)
             }
             container.addView(empty)
@@ -120,8 +120,8 @@ class AchievementsFragment : Fragment() {
             val levelIdx = FunFacts.dailyLevels.indexOfFirst { it.title == achievement.title }
                 .takeIf { it >= 0 } ?: 0
             val levelColor = try {
-                Color.parseColor(FunFacts.dailyLevels.getOrNull(levelIdx)?.color ?: "#AEAFF7")
-            } catch (_: Exception) { Color.parseColor("#AEAFF7") }
+                Color.parseColor(FunFacts.dailyLevels.getOrNull(levelIdx)?.color ?: "#357266")
+            } catch (_: Exception) { Color.parseColor("#357266") }
 
             entryBinding.tvEntryLevelNumber.text = "${achievement.emoji}"
             entryBinding.tvEntryLevelNumber.setTextColor(levelColor)
@@ -136,7 +136,7 @@ class AchievementsFragment : Fragment() {
             }
 
             entryBinding.tvEntryLevelName.text = achievement.title
-            entryBinding.tvEntryLevelName.setTextColor(Color.parseColor("#2D1B2E"))
+            entryBinding.tvEntryLevelName.setTextColor(Color.parseColor("#151D1B"))
 
             val dateFmt = try {
                 LocalDate.parse(achievement.date)

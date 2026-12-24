@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@color/colorBackground"
     android:padding="24dp"
     android:gravity="center">
 
-    <!-- App icon / hero area -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="📱"
-        android:textSize="56sp"
+    <ImageView
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:src="@drawable/ic_clock_24"
+        android:importantForAccessibility="no"
+        app:tint="@color/colorPrimary"
         android:layout_marginBottom="16dp" />
 
     <TextView
@@ -22,14 +26,14 @@
         android:text="Doom Scroll Clock"
         android:textSize="28sp"
         android:textColor="@color/colorPlum"
-        android:fontFamily="@font/dm_serif_display"
+        android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:layout_marginBottom="8dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Two permissions. That\'s all."
+        android:text="Enable both permissions to track scrolling and see the clock over your feed."
         android:textSize="14sp"
         android:textColor="@color/colorMuted"
         android:textStyle="italic"
@@ -44,7 +48,7 @@
         android:layout_marginBottom="12dp"
         app:cardBackgroundColor="@color/colorSurface"
         app:cardCornerRadius="20dp"
-        app:cardElevation="1dp">
+        app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -111,7 +115,7 @@
         android:layout_marginBottom="40dp"
         app:cardBackgroundColor="@color/colorSurface"
         app:cardCornerRadius="20dp"
-        app:cardElevation="1dp">
+        app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -153,7 +157,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Detects scrolling — no content is read"
+                    android:text="Detects scroll events in tracked apps"
                     android:textSize="12sp"
                     android:textColor="@color/colorMuted" />
             </LinearLayout>
@@ -193,3 +197,5 @@
         android:layout_marginTop="16dp" />
 
 </LinearLayout>
+
+</ScrollView>

@@ -20,7 +20,7 @@
             android:text="@string/achievements_title"
             android:textSize="26sp"
             android:textColor="@color/colorPlum"
-            android:fontFamily="@font/dm_serif_display" />
+            android:fontFamily="sans-serif-medium" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -81,7 +81,7 @@
                         android:layout_weight="1"
                         android:textSize="26sp"
                         android:textColor="@color/colorWhite"
-                        android:fontFamily="@font/dm_serif_display" />
+                        android:fontFamily="sans-serif-medium" />
                 </LinearLayout>
 
                 <TextView
@@ -129,7 +129,7 @@
                     android:textSize="14sp"
                     android:textColor="#D1FFFFFF"
                     android:textStyle="italic"
-                    android:fontFamily="@font/dm_serif_display"
+                    android:fontFamily="sans-serif-medium"
                     android:layout_marginBottom="16dp" />
 
                 <!-- Share button -->
@@ -157,7 +157,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                app:cardBackgroundColor="#1AEF5DA8"
+                app:cardBackgroundColor="#FFDFD2"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp">
 
@@ -174,7 +174,7 @@
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:textColor="@color/colorPlum"
-                        android:fontFamily="@font/dm_serif_display" />
+                        android:fontFamily="sans-serif-medium" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -190,7 +190,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
-                app:cardBackgroundColor="#24F09E54"
+                app:cardBackgroundColor="#F4E8CE"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp">
 
@@ -207,7 +207,7 @@
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:textColor="@color/colorPlum"
-                        android:fontFamily="@font/dm_serif_display" />
+                        android:fontFamily="sans-serif-medium" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -222,7 +222,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                app:cardBackgroundColor="#2DAEAFF7"
+                app:cardBackgroundColor="#D6E9E3"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp">
 
@@ -239,7 +239,7 @@
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:textColor="@color/colorPlum"
-                        android:fontFamily="@font/dm_serif_display" />
+                        android:fontFamily="sans-serif-medium" />
 
                     <TextView
                         android:layout_width="wrap_content"

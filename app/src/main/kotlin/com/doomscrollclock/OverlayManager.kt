@@ -48,7 +48,7 @@ object OverlayManager {
         private var glowAlpha = 0.45f
 
         private val outerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#EF5DA8")
+            color = Color.parseColor("#FF8762")
             style = Paint.Style.FILL
             maskFilter = BlurMaskFilter(36 * density, BlurMaskFilter.Blur.NORMAL)
         }
@@ -202,7 +202,7 @@ object OverlayManager {
         val background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             this.cornerRadius = cornerRadius
-            setColor(0xE6000000.toInt())
+            setColor(0xF2151D1B.toInt())
         }
 
         val tv = TextView(appContext).apply {

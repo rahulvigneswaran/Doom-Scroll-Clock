@@ -6,7 +6,7 @@
 
     <!-- Bottom nav tabs -->
     <string name="tab_stats">Stats</string>
-    <string name="tab_achievements">Achievements</string>
+    <string name="tab_achievements">Levels</string>
     <string name="tab_history">History</string>
     <string name="tab_settings">Settings</string>
 
@@ -17,16 +17,16 @@
     <string name="time_fact_label">That\'s the same as…</string>
     <string name="last_7_days_label">Last 7 days</string>
     <string name="scroll_report_title">Your Scroll Report</string>
-    <string name="mode_time">⏱ Time</string>
-    <string name="mode_distance">↕ Distance</string>
+    <string name="mode_time">Time</string>
+    <string name="mode_distance">Distance</string>
     <string name="by_app_header">By app</string>
     <string name="by_app_subtitle">Where your thumbs actually live</string>
-    <string name="this_week_header">This week</string>
+    <string name="this_week_header">Last 7 days</string>
     <string name="level_progress_label">Level progress</string>
     <string name="min_to_next_level">%d min to next level</string>
 
     <!-- Achievements fragment -->
-    <string name="achievements_title">Achievements</string>
+    <string name="achievements_title">Levels</string>
     <string name="achievements_subtitle">Earned through dedication. Or addiction.</string>
     <string name="current_level_label">CURRENT LEVEL</string>
     <string name="share_button_label">Share</string>
@@ -38,12 +38,12 @@
     <string name="quick_stats_this_week">This week</string>
 
     <!-- History fragment -->
-    <string name="history_title">Achievement Log</string>
-    <string name="history_subtitle">Kept for your benefit. Mostly.</string>
+    <string name="history_title">History</string>
+    <string name="history_subtitle">Last 7 days · Tap a day for details</string>
 
     <!-- Settings fragment -->
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Customise your doom experience</string>
+    <string name="settings_subtitle">Permissions, floating clock and tracked apps</string>
     <string name="permissions_section_label">Permissions</string>
     <string name="pill_display_section_label">Overlay pill shows</string>
     <string name="permission_overlay_title">Display over other apps</string>
@@ -55,8 +55,8 @@
     <string name="status_all_set">All set — timer is active.</string>
     <string name="status_missing_permissions">Grant the permissions above to activate the timer.</string>
     <string name="btn_grant">Grant</string>
-    <string name="btn_mode_time">⏱ Time</string>
-    <string name="btn_mode_distance">📏 Distance</string>
+    <string name="btn_mode_time">Time</string>
+    <string name="btn_mode_distance">Distance</string>
     <string name="granted">Granted</string>
     <string name="roast_intensity_label">Roast intensity</string>
     <string name="roast_intensity_preview_label">Preview</string>
@@ -87,4 +87,5 @@
     <!-- Time fragment (kept for legacy refs) -->
     <string name="tab_time">Time</string>
     <string name="tab_distance">Distance</string>
+    <string name="history_scrolls">Scrolls</string>
 </resources>

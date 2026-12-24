@@ -38,7 +38,7 @@
         android:layout_marginBottom="4dp"
         app:cardBackgroundColor="@color/colorSurface"
         app:cardCornerRadius="16dp"
-        app:cardElevation="1dp">
+        app:cardElevation="0dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -50,15 +50,15 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:gravity="center_vertical"
                 android:layout_marginBottom="4dp">
 
                 <TextView
                     android:id="@+id/tv_entry_date"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_marginBottom="6dp"
                     android:textSize="12sp"
                     android:textColor="@color/colorMuted"
                     android:textAllCaps="true"
@@ -71,7 +71,7 @@
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="3dp"
                     android:textSize="11sp"
-                    android:textColor="@color/colorWhite"
+                    android:textColor="@color/colorPlum"
                     android:background="@drawable/bg_level_badge" />
             </LinearLayout>
 
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="32sp"
                 android:textColor="@color/colorPlum"
-                android:fontFamily="@font/dm_serif_display"
+                android:fontFamily="sans-serif-medium"
                 android:layout_marginBottom="8dp" />
 
             <!-- Expandable detail section -->
@@ -113,7 +113,7 @@
                     android:textSize="12sp"
                     android:textColor="@color/colorPlum"
                     android:textStyle="italic"
-                    android:fontFamily="@font/dm_serif_display"
+                    android:fontFamily="sans-serif-medium"
                     android:alpha="0.7" />
             </LinearLayout>
 

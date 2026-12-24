@@ -58,7 +58,7 @@ class HistoryFragment : Fragment() {
             val empty = TextView(requireContext()).apply {
                 text = "No history yet. Start scrolling to fill this in."
                 textSize = 13f
-                setTextColor(Color.parseColor("#9590A0"))
+                setTextColor(Color.parseColor("#54615C"))
                 setPadding(0, 16, 0, 16)
             }
             container.addView(empty)
@@ -70,7 +70,7 @@ class HistoryFragment : Fragment() {
             val entryBinding = ItemHistoryEntryBinding.inflate(layoutInflater, container, false)
 
             val level = FunFacts.getDailyLevel(day.seconds)
-            val levelColor = try { Color.parseColor(level.color) } catch (_: Exception) { Color.parseColor("#AEAFF7") }
+            val levelColor = try { Color.parseColor(level.color) } catch (_: Exception) { Color.parseColor("#357266") }
 
             // Timeline dot colour
             entryBinding.timelineDot.backgroundTintList =
@@ -95,7 +95,7 @@ class HistoryFragment : Fragment() {
             if (isTimeMode) {
                 entryBinding.tvEntryValue.text = TimerManager.formatSeconds(day.seconds)
             } else {
-                // Metres not stored per-day historically — show scroll events as proxy
+                // History exposes scroll counts, not measured distance.
                 entryBinding.tvEntryValue.text = "${day.scrollEvents} scrolls"
             }
 
@@ -127,7 +127,7 @@ class HistoryFragment : Fragment() {
             val note = TextView(requireContext()).apply {
                 text = "Per-app breakdown available for today"
                 textSize = 11f
-                setTextColor(Color.parseColor("#9590A0"))
+                setTextColor(Color.parseColor("#54615C"))
             }
             container.addView(note)
             return
@@ -143,25 +143,26 @@ class HistoryFragment : Fragment() {
             val label = TextView(requireContext()).apply {
                 text = key.replaceFirstChar { it.uppercase() }
                 textSize = 11f
-                setTextColor(Color.parseColor("#9590A0"))
+                setTextColor(Color.parseColor("#54615C"))
                 layoutParams = LinearLayout.LayoutParams((72 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
             }
             row.addView(label)
             val track = LinearLayout(requireContext()).apply {
+                weightSum = 1f
                 layoutParams = LinearLayout.LayoutParams(0, (6 * d).toInt(), 1f)
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = 3 * d
-                    setColor(Color.parseColor("#EAE8F2"))
+                    setColor(Color.parseColor("#E2E6DF"))
                 }
             }
             val fill = View(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    ((count.toFloat() / maxVal) * 200 * d).toInt().coerceAtLeast(1),
-                    ViewGroup.LayoutParams.MATCH_PARENT
+                    0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, count.toFloat() / maxVal
                 )
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = 3 * d
-                    setColor(Color.parseColor("#AEAFF7"))
+                    setColor(Color.parseColor("#357266"))
                 }
             }
             track.addView(fill)

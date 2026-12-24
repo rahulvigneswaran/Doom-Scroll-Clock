@@ -2,8 +2,6 @@ package com.doomscrollclock
 
 import android.graphics.Color
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -20,15 +18,6 @@ class StatsFragment : Fragment() {
 
     private var _binding: FragmentStatsBinding? = null
     private val binding get() = _binding!!
-
-    private val handler = Handler(Looper.getMainLooper())
-    private var factRotateIndex = 0
-    private val factRotateRunnable = object : Runnable {
-        override fun run() {
-            rotateFact()
-            handler.postDelayed(this, 3400)
-        }
-    }
 
     private var isTimeMode = true
 
@@ -52,12 +41,6 @@ class StatsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         loadData()
-        handler.post(factRotateRunnable)
-    }
-
-    override fun onPause() {
-        super.onPause()
-        handler.removeCallbacks(factRotateRunnable)
     }
 
     override fun onDestroyView() {
@@ -71,9 +54,6 @@ class StatsFragment : Fragment() {
 
         updateDisplay()
         updateWeeklyChart()
-        updatePerAppBars()
-        updateFactDots()
-        rotateFact()
     }
 
     private fun updateDisplay() {
@@ -85,20 +65,29 @@ class StatsFragment : Fragment() {
         val levelProgress = FunFacts.getDailyLevelProgress(totalSecs)
         val minsToNext = FunFacts.getMinutesToNextLevel(totalSecs)
 
-        // Level badge
         binding.tvLevelBadge.text = "${level.emoji} ${level.title}"
-        try {
-            binding.tvLevelBadge.backgroundTintList =
-                android.content.res.ColorStateList.valueOf(Color.parseColor(level.color))
-        } catch (_: Exception) {}
-
-        // Dual ring
-        binding.dualRing.setData(
-            todaySeconds = totalSecs,
-            weeklyMaxSeconds = weeklyMax,
-            levelProgress = levelProgress,
-            mode = if (isTimeMode) "time" else "distance"
-        )
+        val time = TimerManager.formatSeconds(totalSecs)
+        val distance = FunFacts.formatDistance(metres)
+        binding.metricLabel.text = if (isTimeMode) "SCROLL TIME  /  HR : MIN" else "ESTIMATED DISTANCE"
+        if (isTimeMode) {
+            binding.reading.text = "%02d:%02d".format(totalSecs / 3600, totalSecs / 60 % 60)
+            binding.reading.contentDescription = time
+            binding.ruler.fraction = totalSecs.toFloat() / weeklyMax
+            binding.scaleCaption.text = when {
+                history.all { it.seconds == 0L } -> "No scrolling in the last 7 days"
+                totalSecs in 1L..59L -> "$time today · 7-day high ${TimerManager.formatSeconds(weeklyMax)}"
+                else -> "7-day high · ${TimerManager.formatSeconds(weeklyMax)}"
+            }
+        } else {
+            // Next power of ten gives the ruler a round endpoint without implying a goal.
+            var end = 1.0
+            while (end < metres && end.isFinite()) end *= 10
+            binding.reading.text = distance
+            binding.reading.contentDescription = null
+            binding.ruler.fraction = (metres / end).toFloat()
+            val unit = if (end >= 1000) "${(end / 1000).toLong()} km" else "${end.toLong()} m"
+            binding.scaleCaption.text = "Scale · 0 – $unit"
+        }
 
         // Level progress bar
         binding.progressLevel.progress = (levelProgress * 100).toInt()
@@ -111,14 +100,18 @@ class StatsFragment : Fragment() {
 
         // Mini stat pills
         binding.tvScrollEvents.text = TimerManager.getScrollEvents().toString()
-        if (isTimeMode) {
-            binding.tvHeroSecondary.text = FunFacts.formatDistance(metres)
-            binding.tvHeroSecondaryLabel.text = "distance"
+        binding.tvHeroSecondary.text = if (isTimeMode) distance else time
+        binding.tvHeroSecondaryLabel.text = if (isTimeMode) "Est. distance" else "Scroll time"
+        binding.appMetric.text = if (isTimeMode) "Scrolls today" else "Estimated distance today"
+        updatePerAppBars()
+
+        val fact = if (isTimeMode) {
+            FunFacts.getTimeFact(totalSecs)?.let { "${it.emoji}  ${it.text}" }
         } else {
-            val mins = totalSecs / 60
-            binding.tvHeroSecondary.text = if (mins >= 60) "${mins / 60}h ${mins % 60}m" else "${mins}m"
-            binding.tvHeroSecondaryLabel.text = "time"
+            FunFacts.getDistanceFact(metres)?.let { "${it.emoji}  ${it.text}" }
         }
+        binding.fact.visibility = if (fact == null) View.GONE else View.VISIBLE
+        binding.fact.text = fact
 
         // Weekly total label
         val weekTotal = history.sumOf { it.seconds }
@@ -134,6 +127,7 @@ class StatsFragment : Fragment() {
             HistoryChartView.Bar(label, day.seconds, day.date == LocalDate.now().toString())
         }
         binding.historyChart.setData(bars)
+        binding.historyChart.contentDescription = bars.joinToString { "${it.label} ${TimerManager.formatSeconds(it.seconds)}" }
     }
 
     private fun updatePerAppBars() {
@@ -151,36 +145,36 @@ class StatsFragment : Fragment() {
             "twitter" to "Twitter"
         )
         val appColors = mapOf(
-            "instagram" to "#EF5DA8",
-            "youtube" to "#FF6B6B",
+            "instagram" to "#BB3914",
+            "youtube" to "#C03922",
             "reddit" to "#F09E54",
-            "snapchat" to "#A0E3E2",
-            "tiktok" to "#AEAFF7",
-            "twitter" to "#AEAFF7"
+            "snapchat" to "#16705A",
+            "tiktok" to "#357266",
+            "twitter" to "#357266"
         )
 
-        // Build a unified Long map for display regardless of mode
-        val data: List<Pair<String, Long>> = if (isTimeMode) {
-            appEvents.entries.sortedByDescending { it.value }.map { it.key to it.value }
+        // Build a unified numeric map for display regardless of mode
+        val data: List<Pair<String, Double>> = if (isTimeMode) {
+            appEvents.entries.sortedByDescending { it.value }.map { it.key to it.value.toDouble() }
         } else {
-            appMetres.entries.sortedByDescending { it.value }.map { it.key to it.value.toLong() }
+            appMetres.entries.sortedByDescending { it.value }.map { it.key to it.value }
         }
 
         if (data.isEmpty()) {
             val empty = TextView(requireContext())
-            empty.text = "No data yet — start scrolling!"
+            empty.text = "No scrolls recorded today."
             empty.textSize = 13f
-            empty.setTextColor(Color.parseColor("#9590A0"))
+            empty.setTextColor(Color.parseColor("#54615C"))
             container.addView(empty)
             return
         }
 
-        val maxVal = data.maxOfOrNull { it.second }?.coerceAtLeast(1L) ?: 1L
+        val maxVal = data.maxOfOrNull { it.second }?.coerceAtLeast(0.001) ?: 1.0
         val d = resources.displayMetrics.density
 
         data.forEach { (key, value) ->
             val name = appNames[key] ?: key
-            val color = try { Color.parseColor(appColors[key] ?: "#AEAFF7") } catch (_: Exception) { Color.parseColor("#AEAFF7") }
+            val color = try { Color.parseColor(appColors[key] ?: "#357266") } catch (_: Exception) { Color.parseColor("#357266") }
 
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -205,7 +199,7 @@ class StatsFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams((90 * d).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
                 text = name
                 textSize = 13f
-                setTextColor(Color.parseColor("#2D1B2E"))
+                setTextColor(Color.parseColor("#151D1B"))
             }
             row.addView(tvName)
 
@@ -215,57 +209,21 @@ class StatsFragment : Fragment() {
                     marginEnd = (10 * d).toInt()
                 }
                 max = 100
-                progress = ((value.toFloat() / maxVal) * 100).toInt()
+                progress = ((value / maxVal) * 100).toInt()
                 progressTintList = android.content.res.ColorStateList.valueOf(color)
-                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#EAE8F2"))
+                progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#E2E6DF"))
             }
             row.addView(bar)
 
             // Value label
             val tvValue = TextView(requireContext()).apply {
-                text = if (isTimeMode) "$value" else FunFacts.formatDistance(value.toDouble())
+                text = if (isTimeMode) value.toLong().toString() else FunFacts.formatDistance(value)
                 textSize = 12f
-                setTextColor(Color.parseColor("#9590A0"))
+                setTextColor(Color.parseColor("#54615C"))
             }
             row.addView(tvValue)
 
             container.addView(row)
         }
-    }
-
-    private fun updateFactDots() {
-        val dotsContainer = binding.factDots
-        dotsContainer.removeAllViews()
-        val d = resources.displayMetrics.density
-        repeat(4) { i ->
-            val dot = View(requireContext()).apply {
-                val size = (6 * d).toInt()
-                layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                    marginStart = (3 * d).toInt()
-                }
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    shape = android.graphics.drawable.GradientDrawable.OVAL
-                    setColor(if (i == factRotateIndex % 4) Color.WHITE else Color.argb(77, 255, 255, 255))
-                }
-            }
-            dotsContainer.addView(dot)
-        }
-    }
-
-    private fun rotateFact() {
-        val totalSecs = TimerManager.getTotalSeconds()
-        val metres = TimerManager.getScrollMetres()
-        val fact = if (isTimeMode) {
-            FunFacts.getTimeFact(totalSecs)?.let { Pair(it.emoji, it.text) }
-        } else {
-            FunFacts.getDistanceFact(metres)?.let { Pair(it.emoji, it.text) }
-        }
-        if (fact != null) {
-            binding.tvFactEmoji.text = fact.first
-            binding.tvFactTitle.text = fact.second
-            binding.tvFactSubtitle.text = getString(R.string.time_fact_label)
-        }
-        factRotateIndex++
-        updateFactDots()
     }
 }
