@@ -33,10 +33,28 @@ object OverlayManager {
     private var isShowing = false
     private var initialized = false
     private var achievementPending = false
+    private var recentlyScrolled = false
+    private val achievementQueue = ArrayDeque<FunFacts.Level>()
 
+    // Timing and visibility are independent while an achievement is on screen.
     private val hideRunnable = Runnable {
+        recentlyScrolled = false
         TimerManager.stopTicking()
-        removeOverlayView()
+        if (!achievementPending) removeOverlayView()
+    }
+
+    private val finishAchievementRunnable = Runnable {
+        achievementPending = false
+        if (achievementQueue.isNotEmpty()) {
+            presentNextAchievement()
+        } else {
+            updateDisplay(TimerManager.getTotalSeconds())
+            // Restore the compact counter, even if scrolling stopped during the card.
+            if (!recentlyScrolled) {
+                handler.removeCallbacks(hideRunnable)
+                handler.postDelayed(hideRunnable, HIDE_DELAY_MS)
+            }
+        }
     }
 
     private class GlowPillView(ctx: Context) : FrameLayout(ctx) {
@@ -110,7 +128,11 @@ object OverlayManager {
     }
 
     fun show() {
-        if (!initialized || isShowing) return
+        if (!initialized) return
+        if (isShowing) {
+            TimerManager.startTicking()
+            return
+        }
         try {
             windowManager.addView(overlayView, buildLayoutParams())
             isShowing = true
@@ -122,15 +144,21 @@ object OverlayManager {
     }
 
     fun scheduleHide() {
-        if (achievementPending) return
+        recentlyScrolled = true
         handler.removeCallbacks(hideRunnable)
         handler.postDelayed(hideRunnable, HIDE_DELAY_MS)
     }
 
     fun showAchievement(level: FunFacts.Level) {
         if (!initialized) return
+        achievementQueue.addLast(level)
+        if (!achievementPending) presentNextAchievement()
+    }
+
+    private fun presentNextAchievement() {
+        if (achievementQueue.isEmpty()) return
+        val level = achievementQueue.removeFirst()
         achievementPending = true
-        handler.removeCallbacks(hideRunnable)
 
         if (!isShowing) {
             try {
@@ -140,30 +168,24 @@ object OverlayManager {
             } catch (e: Exception) {
                 Log.w(TAG, "Could not show overlay for achievement", e)
                 achievementPending = false
+                achievementQueue.clear()
                 return
             }
         }
 
-        timerTextView?.text = "${level.emoji}  ${level.title}\n\"${level.tagline}\""
-        try {
-            windowManager.updateViewLayout(overlayView, buildLayoutParams())
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not update overlay layout for achievement", e)
+        timerTextView?.apply {
+            gravity = Gravity.CENTER
+            text = "${level.emoji}  ${level.title}\n${TimerManager.formatSeconds(level.minSeconds)} · ${level.tagline}"
         }
-
-        handler.postDelayed({
-            achievementPending = false
-            updateDisplay(TimerManager.getTotalSeconds())
-            try {
-                windowManager.updateViewLayout(overlayView, buildLayoutParams())
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not restore overlay layout after achievement", e)
-            }
-            handler.postDelayed(hideRunnable, HIDE_DELAY_MS)
-        }, ACHIEVEMENT_DISPLAY_MS)
+        // The WRAP_CONTENT overlay expands to accommodate the multiline milestone.
+        overlayView?.requestLayout()
+        handler.removeCallbacks(finishAchievementRunnable)
+        handler.postDelayed(finishAchievementRunnable, ACHIEVEMENT_DISPLAY_MS)
     }
 
     fun updateDisplay(@Suppress("UNUSED_PARAMETER") totalSeconds: Long) {
+        // Timer ticks keep accumulating, but must not overwrite an achievement.
+        if (achievementPending) return
         timerTextView?.text = if (TimerManager.getDisplayMode() == Prefs.DISPLAY_MODE_DISTANCE) {
             FunFacts.formatDistance(TimerManager.getScrollMetres())
         } else {
@@ -174,6 +196,8 @@ object OverlayManager {
     fun cleanup() {
         handler.removeCallbacksAndMessages(null)
         achievementPending = false
+        recentlyScrolled = false
+        achievementQueue.clear()
         TimerManager.stopTicking()
         if (isShowing) removeOverlayView()
         overlayView?.stopPulsing()
@@ -209,6 +233,9 @@ object OverlayManager {
             setPadding(hPad, vPad, hPad, vPad)
             setTextColor(0xFFFFFFFF.toInt())
             textSize = 13f
+            gravity = Gravity.CENTER
+            maxWidth = (appContext.resources.displayMetrics.widthPixels - (80 * density).toInt())
+                .coerceAtLeast((120 * density).toInt())
             typeface = Typeface.MONOSPACE
             text = "0s"
             setBackground(background)
